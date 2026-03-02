@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- 主渐变 -->
+    <item>
+        <shape>
+            <gradient
+                android:type="linear"
+                android:angle="315"
+                android:startColor="#6FA8FF"
+                android:centerColor="#4A7CFF"
+                android:endColor="#2F5ED8"/>
+        </shape>
+    </item>
+
+    <!-- 柔和高光（扩大半径 + 降低透明度） -->
+    <item>
+        <shape>
+            <gradient
+                android:type="radial"
+                android:centerX="30%"
+                android:centerY="30%"
+                android:gradientRadius="600"
+                android:startColor="#33FFFFFF"
+                android:endColor="@android:color/transparent"/>
+        </shape>
+    </item>
+
+    <!-- 柔和暗部 -->
+    <item>
+        <shape>
+            <gradient
+                android:type="radial"
+                android:centerX="75%"
+                android:centerY="75%"
+                android:gradientRadius="700"
+                android:startColor="#22000000"
+                android:endColor="@android:color/transparent"/>
+        </shape>
+    </item>
+
+    <!-- 轻微暗角 -->
+    <item>
+        <shape>
+            <gradient
+                android:type="radial"
+                android:centerX="50%"
+                android:centerY="50%"
+                android:gradientRadius="900"
+                android:startColor="@android:color/transparent"
+                android:endColor="#15000000"/>
+        </shape>
+    </item>
+
+</layer-list>

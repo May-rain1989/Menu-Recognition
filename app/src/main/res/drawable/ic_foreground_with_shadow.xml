@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- 阴影 -->
+    <item android:top="2dp" android:left="2dp" android:gravity="center">
+        <bitmap
+            android:src="@drawable/ic_foreground"
+            android:width="80dp"
+            android:height="80dp"
+            android:tint="#26000000"
+            android:gravity="center"/>
+    </item>
+
+    <!-- 本体 -->
+    <item android:gravity="center">
+        <bitmap
+            android:src="@drawable/ic_foreground"
+            android:width="80dp"
+            android:height="80dp"
+            android:gravity="center"/>
+    </item>
+
+</layer-list>
