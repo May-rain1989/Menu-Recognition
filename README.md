@@ -26,12 +26,14 @@ An Android application that recognises restaurant menu orders from OCR text inpu
 ---
 
 ## 📂 Project Structure
+```
 app/
 ├── MainActivity.kt
 ├── MenuParser.kt
 ├── UiGrouping.kt
 ├── GroupLineAdapter.kt
 └── res/
+```
 
 
 ---
