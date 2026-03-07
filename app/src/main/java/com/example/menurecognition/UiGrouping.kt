@@ -32,7 +32,19 @@ val BOUND_GROUPS: List<BoundGroup> = listOf(
     BoundGroup("Wagyu+Enoki", listOf("Wagyu slice", "Enoki mushrooms")),
     BoundGroup("Seafood Set", listOf("King salmon", "Tooth fish", "Green Lip Abalone", "Wakame")),
     BoundGroup("Lobster Set", listOf("Lobster", "Fennel", "Lime")),
-    BoundGroup("Rice Mix", listOf("Fried Rice", "Diced prawns", "Beef mince")),
+    BoundGroup("Rice Mix", listOf("Fried Rice", "Diced prawns", "Beef mince","Chopped Vegetables")),
     BoundGroup("Egg+Foie", listOf("Steamed Egg", "Foie Gras")),
-    BoundGroup("Meat Choice", listOf("Teriyaki Chicken", "Angus", "MS 9+", "A5"))
+    BoundGroup("Meat Choice", listOf("Teriyaki Chicken", "Angus", "MS 9+", "A5")),
+    BoundGroup("Vegetable Choice", listOf("Asparagus and Baby Corn", "Silken Tofu")),
+
 )
+
+
+
+
+
+
+
+
+
+

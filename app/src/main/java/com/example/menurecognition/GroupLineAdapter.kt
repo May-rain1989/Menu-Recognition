@@ -8,7 +8,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.google.android.flexbox.FlexboxLayout
 
 class GroupLineAdapter(
-    private val data: List<UiGroupLine>
+    private var data: List<UiGroupLine>
 ) : RecyclerView.Adapter<GroupLineAdapter.VH>() {
 
     private val bubbleColorMap: Map<String, Int> = mapOf(
@@ -30,14 +30,18 @@ class GroupLineAdapter(
         // 绿色
         "Lime" to R.drawable.bg_bubble_green,
         "Wakame" to R.drawable.bg_bubble_green,
+        "Asparagus and Baby Corn" to R.drawable.bg_bubble_green,
+        "Chopped Vegetables" to R.drawable.bg_bubble_green,
 
         // 米色
         "Fried Rice" to R.drawable.bg_bubble_beige,
         "Diced prawns" to R.drawable.bg_bubble_beige,
         "Fennel" to R.drawable.bg_bubble_beige,
+        "Potstick Gyoza" to R.drawable.bg_bubble_beige,
+        "Enoki mushrooms" to R.drawable.bg_bubble_beige,
+        "Silken Tofu" to R.drawable.bg_bubble_beige,
         // 黄色
         "Teriyaki Chicken" to R.drawable.bg_bubble_yellow,
-        "Enoki mushrooms" to R.drawable.bg_bubble_yellow,
         "Steamed Egg" to R.drawable.bg_bubble_yellow,
         "Foie Gras" to R.drawable.bg_bubble_yellow
 
@@ -106,5 +110,9 @@ class GroupLineAdapter(
             else ->
                 android.R.color.black   // 浅色背景用黑字
         }
+    }
+    fun updateData(newData: List<UiGroupLine>) {
+        data = newData
+        notifyDataSetChanged()
     }
 }

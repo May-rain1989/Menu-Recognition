@@ -68,9 +68,28 @@ object MenuParser {
             Group.AllOf(listOf("Fried Rice", "Beef mince"))
         )
     )
+    val KidsMenu = MenuTemplate(
+        name = "Kid s Menu",
+        groups = listOf(
+            Group.AllOf(listOf("Wagyu slice", "Enoki mushrooms")),
+            Group.AllOf(listOf("Potstick Gyoza")),
+            Group.AllOf(listOf("Steamed Egg", "Foie Gras")),
+            Group.OneOf(listOf("King salmon", "Teriyaki Chicken","Angus"), groupName = "Meat Choice"),
+            Group.AllOf(listOf("Fried Rice", "Beef mince"))
+        )
+    )
+    val Vegetarian = MenuTemplate(
+        name = "Vegetarian",
+        groups = listOf(
+            Group.AllOf(listOf("Potstick Gyoza")),
+            Group.AllOf(listOf("Silken Tofu","Asparagus and Baby Corn")),
+            Group.AllOf(listOf("Fried Rice", "Chopped Vegetables"))
+        )
+    )
+
 
     private val templates = listOf(
-        classic, meatLover, seafoodLover, signature
+        classic, meatLover, seafoodLover, signature, KidsMenu, Vegetarian
     ).associateBy { key(it.name) }
 
     /**

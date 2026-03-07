@@ -10,6 +10,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
+import androidx.lifecycle.ViewModelLazy
+import android.widget.ImageButton
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.text.TextRecognition
 import com.google.mlkit.vision.text.latin.TextRecognizerOptions
@@ -19,6 +21,12 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var tvResult: TextView
     private var cameraImageUri: Uri? = null
+
+    private val ingredientTotals: MutableMap<String, Int> = linkedMapOf()
+
+    private val warningMessages: MutableList<String> = mutableListOf()
+
+    private lateinit var groupLineAdapter: GroupLineAdapter
 
     // 1) 相册选图
     private val pickImageLauncher =
@@ -56,15 +64,17 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
-        val btnPick = findViewById<Button>(R.id.btnPick)
-        val btnCamera = findViewById<Button>(R.id.btnCamera)
+        val btnPick = findViewById<ImageButton>(R.id.btnPick)
+        val btnAdd = findViewById<com.google.android.material.floatingactionbutton.FloatingActionButton>(R.id.btnAdd)
+        val btnClear = findViewById<com.google.android.material.floatingactionbutton.FloatingActionButton>(R.id.btnClear)
         tvResult = findViewById(R.id.tvResult)
+
 
         btnPick.setOnClickListener {
             pickImageLauncher.launch("image/*")
         }
 
-        btnCamera.setOnClickListener {
+        btnAdd.setOnClickListener {
             try {
                 tvResult.text = "Opening camera..."
 
@@ -85,6 +95,14 @@ class MainActivity : AppCompatActivity() {
                 android.util.Log.e("MenuOCR", "Camera button crashed", e)
             }
         }
+        btnClear.setOnClickListener {
+            clearAllData()
+        }
+        val rv = findViewById<androidx.recyclerview.widget.RecyclerView>(R.id.rvGroups)
+        rv.layoutManager = androidx.recyclerview.widget.LinearLayoutManager(this)
+
+        groupLineAdapter = GroupLineAdapter(emptyList())
+        rv.adapter = groupLineAdapter
     }
 
     // 把“创建 Uri + 启动相机”集中在这里
@@ -136,7 +154,6 @@ class MainActivity : AppCompatActivity() {
 
         val allIngredientLines = mutableListOf<String>()
         val allWarnings = mutableListOf<String>()
-        val allChosen = mutableListOf<String>()
 
         for (order0 in orders) {
 
@@ -147,14 +164,11 @@ class MainActivity : AppCompatActivity() {
             val order = order0.copy(plusSelections = cleanedSelections)
             val result = MenuParser.expand(order)
 
-            // 🔴 1) Missing selection → 致命错误 → 立即停止
+            // 🔴 1) Missing selection → 致命错误 → 不加入累计，只提示重拍
             val hasMissingSelection =
                 result.warnings.any { it.startsWith("Missing selection for") }
 
             if (hasMissingSelection) {
-                val rv = findViewById<androidx.recyclerview.widget.RecyclerView>(R.id.rvGroups)
-                rv.adapter = GroupLineAdapter(emptyList())
-
                 tvResult.text = result.warnings.joinToString("\n")
                 return
             }
@@ -171,38 +185,39 @@ class MainActivity : AppCompatActivity() {
             // 🟢 3) 正常订单
             allIngredientLines += result.lines
             allWarnings += result.warnings
-            allChosen += result.chosenOptions
         }
 
-        // ✅ 汇总原料
-        val aggregated = aggregateIngredients(allIngredientLines)
-        val uiGroups = toUiGroups(aggregated)
-
-        val rv = findViewById<androidx.recyclerview.widget.RecyclerView>(R.id.rvGroups)
-        rv.layoutManager = androidx.recyclerview.widget.LinearLayoutManager(this)
-        rv.adapter = GroupLineAdapter(uiGroups)
-
-        // ⚠ 显示非致命提示（例如 Unknown menu）
-        tvResult.text = if (allWarnings.isNotEmpty())
-            allWarnings.joinToString("\n") { "- $it" }
-        else
-            ""
-    }
-    private fun aggregateIngredients(allLines: List<String>): List<String> {
-        val map = linkedMapOf<String, Int>()
-
-        val rx = Regex("""^\s*(.+?)\s*×\s*(\d+)\s*$""")
-
-        for (line in allLines) {
-            val m = rx.find(line) ?: continue
-            val name = m.groupValues[1].trim()
-            val qty = m.groupValues[2].toInt()
-            map[name] = (map[name] ?: 0) + qty
+        // 如果这次没有任何有效原料可加入
+        if (allIngredientLines.isEmpty()) {
+            tvResult.text = if (allWarnings.isNotEmpty()) {
+                allWarnings.joinToString("\n") { "- $it" }
+            } else {
+                "No valid ingredients were added."
+            }
+            return
         }
 
-        // 输出格式：原料 × 总数
-        return map.entries
-            .map { (name, qty) -> "$name × $qty" }
+        // ✅ 本次扫描结果 -> totals
+        val scanTotals = linesToTotals(allIngredientLines)
+
+        // ✅ 合并到常驻 totals
+        mergeIntoTotals(scanTotals)
+
+        // ✅ 刷新累计显示
+        renderCurrentTotals()
+
+        // ✅ 保存非致命 warning
+        warningMessages.clear()
+        warningMessages.addAll(allWarnings)
+
+        // ✅ 底部提示
+        tvResult.text = buildString {
+            appendLine("Added successfully.")
+            if (allWarnings.isNotEmpty()) {
+                appendLine()
+                allWarnings.forEach { appendLine("- $it") }
+            }
+        }.trim()
     }
     private fun toUiGroups(aggregatedLines: List<String>): List<UiGroupLine> {
 
@@ -242,6 +257,39 @@ class MainActivity : AppCompatActivity() {
         }
 
         return result
+    }
+    private fun clearAllData() {
+        ingredientTotals.clear()
+        warningMessages.clear()
+        groupLineAdapter.updateData(emptyList())
+        tvResult.text = "Cleared."
+    }
+    private fun linesToTotals(lines: List<String>): Map<String, Int> {
+        val rx = Regex("""^\s*(.+?)\s*×\s*(\d+)\s*$""")
+        val totals = linkedMapOf<String, Int>()
+
+        for (line in lines) {
+            val m = rx.find(line) ?: continue
+            val name = m.groupValues[1].trim()
+            val qty = m.groupValues[2].toInt()
+
+            totals[name] = (totals[name] ?: 0) + qty
+        }
+
+        return totals
+    }
+    private fun mergeIntoTotals(scanTotals: Map<String, Int>) {
+        for ((name, qty) in scanTotals) {
+            ingredientTotals[name] = (ingredientTotals[name] ?: 0) + qty
+        }
+    }
+    private fun renderCurrentTotals() {
+        val aggregatedLines = ingredientTotals.map { (name, qty) ->
+            "$name × $qty"
+        }
+
+        val uiGroups = toUiGroups(aggregatedLines)
+        groupLineAdapter.updateData(uiGroups)
     }
 
 }
