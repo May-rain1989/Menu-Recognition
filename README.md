@@ -85,3 +85,22 @@ Richard Zhang
 GitHub: https://github.com/May-rain1989
 
 ---
+
+## Latest Update (v1.0)
+
+### New Features
+- OCR menu recognition from menu photos
+- Automatic parsing of menu items and selections
+- Ingredient expansion based on menu structure
+- Grouped ingredient display in UI
+- Support for adding multiple menu orders
+- Automatic aggregation of ingredients across multiple orders
+- Option to remove individual orders from the list
+
+### UI Improvements
+- Ingredient bubble display
+- Better visual grouping
+
+### Fixes
+- Improved menu text normalization
+- Better handling of missing selections
