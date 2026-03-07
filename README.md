@@ -1,6 +1,8 @@
 # 📱 Menu Recognition App
 
-An Android application that recognises restaurant menu orders from OCR text input and automatically parses them into structured grouped ingredients.
+[![Download APK](https://img.shields.io/badge/Download-APK-brightgreen?style=for-the-badge)](https://github.com/May-rain1989/Menu-Recognition/releases/latest)
+
+An Android app that uses OCR to recognize menu text and convert it into structured ingredient output.
 
 ---
 
